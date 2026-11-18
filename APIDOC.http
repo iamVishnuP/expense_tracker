@@ -50,9 +50,9 @@ Content-Type: application/json
 Authorization: Token  3ba689f6dd0697244119d7106ce5a773108de34d
 
 {
-    "title":"Chakkavarthath",
-    "category":"food",
-    "amount":100
+    "title":"house",
+    "category":"rent",
+    "amount":1000
 }
 
 # api call to retreive
@@ -94,3 +94,5 @@ Authorization: Token 3ba689f6dd0697244119d7106ce5a773108de34d
 GET http://127.0.0.1:8000/expenses/summary/
 Accept: application/json
 Authorization: Token 3ba689f6dd0697244119d7106ce5a773108de34d 
+
+

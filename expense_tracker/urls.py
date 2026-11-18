@@ -21,7 +21,7 @@ from accounts.views import SignupView
 
 from rest_framework.authtoken.views import ObtainAuthToken
 
-from transactions.views import ExpenseListCreateView,ExpenseRetreieveUpdateDeleteView,ExpenseSummaryView
+from transactions.views import ExpenseListCreateView,ExpenseRetreieveUpdateDeleteView,ExpenseSummaryView,BillScanView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -35,6 +35,9 @@ urlpatterns = [
     path('expenses/', ExpenseListCreateView.as_view()),
     path('expenses/<int:pk>/', ExpenseRetreieveUpdateDeleteView.as_view()),
     path('expenses/summary/', ExpenseSummaryView.as_view()),
+
+    # bill
+    path('bill/scan/', BillScanView.as_view()),
 
     #token
     path('token/', ObtainAuthToken.as_view()),

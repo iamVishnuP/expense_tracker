@@ -4,15 +4,21 @@ from rest_framework.views import APIView
 from rest_framework import authentication 
 from rest_framework  import  permissions
 from rest_framework.response import Response
+from rest_framework.parsers import MultiPartParser,FormParser
+from rest_framework import status
+
+from transactions.services import scan_bill
+from transactions.serializers import ExpenseSerializer
+from transactions.models import Expense
+from transactions.permissions import IsOwner
 
 from django.db.models import Sum
 
 from datetime import datetime
 
-from transactions.serializers import ExpenseSerializer
 
-from transactions.models import Expense
-from transactions.permissions import IsOwner
+
+
 
 # Create your views here.
 
@@ -87,7 +93,10 @@ class ExpenseSummaryView(APIView):
         auth_user_expense=Expense.objects.filter(owner=request.user)
         response_data={
             "todays_total":0,
-            "monthly_total":0
+            "monthly_total":0,
+            "monthly_summary":0,
+            "todays_summary":0
+           
         }
        #to get curr date
         curr_date=datetime.today().date()
@@ -101,11 +110,60 @@ class ExpenseSummaryView(APIView):
                                                                                                     total=Sum("amount")).get("total")
         # to get todays expenses
         todays_total= auth_user_expense.filter(created_at__date=curr_date).values("amount").aggregate(total=Sum("amount")).get("total")
+
+        # to get monthly category wise summary
+
+        monthly_summary= auth_user_expense.filter(created_at__month=curr_month,created_at__year=curr_year).values("category").annotate(total=Sum("amount"))
+
+        # todays summary
+        todays_summary=auth_user_expense.filter(created_at__date=curr_date).values("category").annotate(total=Sum("amount"))
         response_data["todays_total"]=todays_total
         response_data["monthly_total"]=monthly_total
+        response_data["monthly_summary"]=monthly_summary
+        response_data["todays_summary"]=todays_summary
+
         return Response(response_data)
 
     
 
+class BillScanView(APIView):
+
+    authentication_classes=[authentication.TokenAuthentication]
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    parser_classes = [MultiPartParser, FormParser] # used for image parsing
+
+    def post(self, request):
+
+        bill_image = request.FILES.get("bill_image")
+
+        if not bill_image:
+            return Response(
+                {"error": "Please upload a bill image"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+
+            data = scan_bill(bill_image)
+
+            """
+            "data":{"amount":1010.0,"category":"Bills","payment_method":null,"title":"Electricity Bill"}
+            """
+
+
+
+            return Response({
+                "message": "Bill scanned successfully",
+                "data": data
+            })
+
+        except Exception as e:
+
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
 
