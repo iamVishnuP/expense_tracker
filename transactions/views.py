@@ -151,13 +151,16 @@ class BillScanView(APIView):
             """
             "data":{"amount":1010.0,"category":"Bills","payment_method":null,"title":"Electricity Bill"}
             """
+            serializer_instance=ExpenseSerializer(data=data)
+            if serializer_instance.is_valid():
+                serializer_instance.save(owner=request.user)
 
-
-
-            return Response({
-                "message": "Bill scanned successfully",
-                "data": data
-            })
+                return Response({
+                    "message": "Bill scanned successfully",
+                    "data": serializer_instance.data
+                })
+            else:
+                return Response(serializer_instance.errors)
 
         except Exception as e:
 

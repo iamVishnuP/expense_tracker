@@ -2,9 +2,11 @@ import json
 from google import genai
 
 
-GEMINI_API_KEY = "***REMOVED***"
+from django.conf import settings
 
-client = genai.Client(api_key=GEMINI_API_KEY)
+api_key = settings.GEMINI_API_KEY
+
+client = genai.Client(api_key=api_key)
 
 
 def scan_bill(image):
@@ -36,7 +38,7 @@ def scan_bill(image):
     """
 
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=[
             prompt,
             {
